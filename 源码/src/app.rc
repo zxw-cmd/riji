@@ -1,0 +1,31 @@
+101 ICON "app.ico"
+1 24 "app.manifest"
+
+1 VERSIONINFO
+FILEVERSION 1,3,0,0
+PRODUCTVERSION 1,3,0,0
+FILEFLAGSMASK 0x3fL
+FILEFLAGS 0x0L
+FILEOS 0x40004L
+FILETYPE 0x1L
+FILESUBTYPE 0x0L
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "080404b0"
+    BEGIN
+      VALUE "CompanyName", "Riji contributors"
+      VALUE "FileDescription", "Riji - local-first todo, memos and desktop widget"
+      VALUE "FileVersion", "1.3.0.0"
+      VALUE "InternalName", "Riji"
+      VALUE "LegalCopyright", "Copyright (c) 2026 Riji contributors"
+      VALUE "OriginalFilename", "Riji.exe"
+      VALUE "ProductName", "Riji"
+      VALUE "ProductVersion", "1.3.0"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x804, 1200
+  END
+END

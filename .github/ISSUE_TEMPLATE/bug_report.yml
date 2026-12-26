@@ -1,0 +1,79 @@
+name: Bug 报告 / Bug report
+description: 遇到异常、崩溃或显示不正确时反馈（请先看看 Issues 里有没有同类问题）
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！日迹完全离线运行，没有日志上传，所以下面的信息对我们定位问题非常重要。
+        提交前请确认：截图/附件里**没有真实待办内容、用户名或私人路径**。
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 问题描述
+      description: 发生了什么？你期望发生什么？
+      placeholder: 例如：切到「贴到桌面」后挂件消失，切回「始终置顶」仍在……
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开 ……
+        2. 点击 ……
+        3. 看到 ……
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 日迹版本
+      description: 设置 → 关于 里的版本号，或 Release 压缩包名
+      placeholder: v1.3.0
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Windows 版本与缩放
+      placeholder: Windows 11 23H2 / 200% 缩放
+    validations:
+      required: true
+  - type: dropdown
+    id: widget-level
+    attributes:
+      label: 挂件层级（如与挂件有关）
+      options:
+        - 不涉及挂件
+        - 始终置顶
+        - 贴到桌面
+    validations:
+      required: false
+  - type: dropdown
+    id: wallpaper-engine
+    attributes:
+      label: 是否安装 / 运行 Wallpaper Engine
+      options:
+        - 未安装
+        - 已安装，未运行
+        - 已安装，正在运行
+        - 不确定
+    validations:
+      required: false
+  - type: input
+    id: memory
+    attributes:
+      label: 内存占用（可选）
+      description: 任务管理器 → 详细信息里「日迹.exe」的内存（工作集）；如有关闭主窗后托盘常驻的数据更好
+      placeholder: 主窗打开 40 MB / 缩到托盘 3 MB
+    validations:
+      required: false
+  - type: textarea
+    id: extra
+    attributes:
+      label: 截图、录屏或其他补充
+      description: 可以直接拖进输入框；请先打码或使用演示数据
+    validations:
+      required: false
