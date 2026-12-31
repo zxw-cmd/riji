@@ -857,7 +857,7 @@ static void paint_settings(Graphics& g, float W, float H) {
 
     /* ---------- 卡片 2：桌面挂件 ---------- */
     {
-        float h2 = 312;
+        float h2 = 382;
         fill_round(g, x, yc, cardW, h2, 16, p.card);
         stroke_round(g, x, yc, cardW, h2, 16, p.border, 255, 1.f);
         draw_toggle_row(g, x + padX, yc + 16, innerW, L"桌面挂件", L"在桌面上显示待办挂件，只显示今天和已过期未完成的事，可以直接在挂件上勾选", g_set.showWidget, TG_WIDGET);
@@ -867,7 +867,7 @@ static void paint_settings(Graphics& g, float W, float H) {
         txt(g, L"随时可以在挂件右键菜单里切换", g_fonts.tiny, p.muted, x + padX, ly + 20, 320, 16, HA_LEFT, VA_MID);
         float oy = ly + 44, oh = 66, ow = (innerW - 12) / 2;
         const wchar_t* levelName[2] = { L"始终置顶", L"贴到桌面" };
-        const wchar_t* levelDesc[2] = { L"浮在所有窗口上方，随时能看见", L"像壁纸一样待在桌面，普通窗口会盖住它" };
+        const wchar_t* levelDesc[2] = { L"浮在所有窗口上方，随时能看见", L"待在桌面层，普通窗口会盖住它，可直接操作" };
         for (int i = 0; i < 2; i++) {
             bool sel = (g_set.widgetLevel == i);
             bool hov = is_hover(HK_SET_LEVEL, i);
@@ -902,14 +902,36 @@ static void paint_settings(Graphics& g, float W, float H) {
         txt(g, L"40%", g_fonts.tiny, p.muted, trX - 4, trY + 14, 50, 16, HA_LEFT, VA_MID);
         txt(g, L"100%", g_fonts.tiny, p.muted, trX + trW - 44, trY + 14, 48, 16, HA_RIGHT, VA_MID);
         add_hot(trX - 6, trY - 12, trW + 12, 30, HK_SET_OPACITY);
+        draw_divider(g, x + padX, yc + 310, innerW);
+        // 显示条数：默认 5 条，可调 3~8 条；只放在设置里，挂件卡片上不出现任何设置控件
+        float ry = yc + 324;
+        txt(g, L"挂件显示条数", g_fonts.body, p.text, x + padX, ry, 180, 22, HA_LEFT, VA_MID);
+        txt(g, L"3–8 条，默认 5 条；超出可在挂件上用滚轮查看", g_fonts.tiny, p.muted, x + padX, ry + 21, std::max(120.f, innerW - 140), 16, HA_LEFT, VA_MID);
+        float stepBtn = 30, valW = 46, stepGap = 6;
+        float ctrlW = stepBtn * 2 + valW + stepGap * 2;
+        float sx = x + cardW - padX - ctrlW, sy = ry - 4;
+        bool canMinus = g_set.widgetRows > WIDGET_ROWS_MIN;
+        bool hm = canMinus && is_hover(HK_SET_ROWS, 0, 0);
+        fill_round(g, sx, sy, stepBtn, stepBtn, 9, hm ? p.accentTint : p.bg);
+        stroke_round(g, sx, sy, stepBtn, stepBtn, 9, hm ? p.accent : p.border, 255, 1.f);
+        stroke_line(g, sx + 9, sy + stepBtn / 2, sx + stepBtn - 9, sy + stepBtn / 2, canMinus ? (hm ? p.accentDeep : p.textSoft) : p.faint, 255, 1.6f);
+        add_hot(sx, sy, stepBtn, stepBtn, HK_SET_ROWS, 0, 0);
+        txt(g, tw(g_set.widgetRows) + L" 条", g_fonts.bodyB, p.accentDeep, sx + stepBtn + stepGap, sy, valW, stepBtn, HA_CENTER, VA_MID);
+        float px = sx + stepBtn + stepGap + valW + stepGap;
+        bool canPlus = g_set.widgetRows < WIDGET_ROWS_MAX;
+        bool hp = canPlus && is_hover(HK_SET_ROWS, 0, 1);
+        fill_round(g, px, sy, stepBtn, stepBtn, 9, hp ? p.accentTint : p.bg);
+        stroke_round(g, px, sy, stepBtn, stepBtn, 9, hp ? p.accent : p.border, 255, 1.f);
+        draw_plus(g, px + stepBtn / 2, sy + stepBtn / 2, 11, canPlus ? (hp ? p.accentDeep : p.textSoft) : p.faint, 1.6f);
+        add_hot(px, sy, stepBtn, stepBtn, HK_SET_ROWS, 0, 1);
     }
-    yc += 312 + 14;
+    yc += 382 + 14;
 
     /* ---------- 卡片 3：壁纸联动 ---------- */
     {
         float blockX = x + padX, blockW = innerW;
         float descW = blockW - 64;
-        wstring d1 = L"贴到桌面时，挂件会浮在 Wallpaper Engine 动态壁纸上方、桌面图标下方；切换壁纸或重启后自动重新贴合。";
+        wstring d1 = L"开启后，贴到桌面时挂件待在桌面层（壁纸之上、普通窗口之下），可直接勾选、拖动和右键；关闭则退回始终置顶。";
         wstring d2 = L"开启后，挂件右键菜单和下方按钮都可暂停 / 继续动态壁纸或切到下一张（调用 Wallpaper Engine 官方命令，不常驻、不联网）。";
         wstring d3 = L"默认关闭。开启后点下方按钮，会短暂隐藏日迹并截一次屏，取当前壁纸最显眼的颜色生成整套配色；平时不截屏。";
         float hd1 = text_h(g, d1, g_fonts.tiny, descW, true);
@@ -1045,7 +1067,7 @@ static void paint_settings(Graphics& g, float W, float H) {
         fill_round(g, x, yc, cardW, h6, 16, p.card);
         stroke_round(g, x, yc, cardW, h6, 16, p.border, 255, 1.f);
         txt(g, L"关于", g_fonts.bodyB, p.text, x + padX, yc + 16, 200, 22, HA_LEFT, VA_MID);
-        txt(g, L"日迹 v1.3.0 · 本地运行、不联网、无后台服务 · 单文件绿色版", g_fonts.small, p.textSoft, x + padX, yc + 42, innerW, 20, HA_LEFT, VA_MID);
+        txt(g, L"日迹 v1.3.1 · 本地运行、不联网、无后台服务 · 单文件绿色版", g_fonts.small, p.textSoft, x + padX, yc + 42, innerW, 20, HA_LEFT, VA_MID);
         txt(g, L"主题、挂件透明度与壁纸取色都在本机完成；数据只写进本机的 SQLite 文件。", g_fonts.tiny, p.muted, x + padX, yc + 66, innerW, 18, HA_LEFT, VA_MID);
         yc += h6;
     }
@@ -1801,6 +1823,15 @@ static void set_widget_level(int level) {
     InvalidateRect(g_main, nullptr, FALSE);
 }
 
+static void set_widget_rows(int rows) {
+    rows = clamp_widget_rows(rows);
+    if (rows == g_set.widgetRows) return;
+    g_set.widgetRows = rows;
+    save_setting(L"widget_rows", tw(g_set.widgetRows));
+    widget_rows_changed();
+    InvalidateRect(g_main, nullptr, FALSE);
+}
+
 static void apply_role_preset(const wstring& id) {
     if (id == L"ink") {
         if (g_set.mode != L"dark") { g_autoInkPrevMode = g_set.mode; g_set.mode = L"dark"; save_setting(L"mode", g_set.mode); }
@@ -1906,6 +1937,7 @@ static void handle_hot(const Hot& h) {
     }
     case HK_SET_TOGGLE: toggle_setting((int)h.id); break;
     case HK_SET_LEVEL: set_widget_level(h.aux); break;
+    case HK_SET_ROWS: set_widget_rows(g_set.widgetRows + (h.aux ? 1 : -1)); break;
     case HK_SET_WE_TEST: {
         const wchar_t* cmds[3] = { L"pause", L"play", L"nextWallpaper" };
         const wchar_t* okMsg[3] = { L"已发送：暂停动态壁纸", L"已发送：继续动态壁纸", L"已发送：下一张壁纸" };
@@ -1981,6 +2013,36 @@ void refresh_today_if_needed() {
     }
 }
 
+/* ======================= 锁屏 / 会话切换隐私保护 ======================= */
+// 锁屏或断开控制台时隐藏所有可见窗口与桌面挂件（不修改用户设置），解锁后再恢复。
+static bool g_privacyHidden = false;
+static bool g_privacyMainVisible = false;
+static bool g_privacyDlgVisible = false;
+static bool g_privacyHkVisible = false;
+
+static void privacy_hide_for_lock() {
+    if (g_privacyHidden) return;
+    g_privacyHidden = true;
+    g_privacyMainVisible = g_main && IsWindowVisible(g_main);
+    g_privacyDlgVisible = g_dlg && IsWindow(g_dlg) && IsWindowVisible(g_dlg);
+    g_privacyHkVisible = g_hkWin && IsWindow(g_hkWin) && IsWindowVisible(g_hkWin);
+    if (g_popup && IsWindow(g_popup)) ShowWindow(g_popup, SW_HIDE);
+    if (g_dlg && IsWindow(g_dlg)) ShowWindow(g_dlg, SW_HIDE);
+    if (g_hkWin && IsWindow(g_hkWin)) ShowWindow(g_hkWin, SW_HIDE);
+    if (g_main && g_privacyMainVisible) ShowWindow(g_main, SW_HIDE);
+    widget_hide_for_lock();
+    trim_working_set();
+}
+
+static void privacy_restore_after_lock() {
+    if (!g_privacyHidden) return;
+    g_privacyHidden = false;
+    if (g_main && g_privacyMainVisible) ShowWindow(g_main, SW_SHOWNA);
+    if (g_dlg && IsWindow(g_dlg) && g_privacyDlgVisible) ShowWindow(g_dlg, SW_SHOW);
+    if (g_hkWin && IsWindow(g_hkWin) && g_privacyHkVisible) ShowWindow(g_hkWin, SW_SHOW);
+    widget_restore_after_lock();
+}
+
 void main_show() {
     if (!g_main) return;
     refresh_today_if_needed();
@@ -2025,6 +2087,8 @@ LRESULT CALLBACK MainProc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
     case WM_CREATE: {
         g_mainDpi = GetDpiForWindow(h);
         g_scale = g_mainDpi / 96.f;
+        // 订阅会话变化（锁屏 / 解锁 / 断开控制台），用于锁屏隐私保护
+        WTSRegisterSessionNotification(h, NOTIFY_FOR_THIS_SESSION);
         fonts_ensure();
         init_dates();
         create_edit_controls(h);
@@ -2245,11 +2309,19 @@ LRESULT CALLBACK MainProc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
             return 0;
         }
         return 0;
+    case WM_WTSSESSION_CHANGE:
+        if (wp == WTS_SESSION_LOCK || wp == WTS_CONSOLE_DISCONNECT || wp == WTS_REMOTE_DISCONNECT) {
+            privacy_hide_for_lock();
+        } else if (wp == WTS_SESSION_UNLOCK || wp == WTS_CONSOLE_CONNECT || wp == WTS_REMOTE_CONNECT) {
+            privacy_restore_after_lock();
+        }
+        return 0;
     case WM_CLOSE:
         if (!wp && !g_exiting) { main_hide_to_tray(); return 0; }
         DestroyWindow(h);
         return 0;
     case WM_DESTROY:
+        WTSUnRegisterSessionNotification(h);
         if (g_hkRegistered) { UnregisterHotKey(h, HOTKEY_QUICK_ID); g_hkRegistered = false; }
         release_canvas();
         if (g_widget) { widget_destroy(); }

@@ -14,7 +14,7 @@ Single portable exe (~700 KB) · C++20 / Win32 / GDI+ · local SQLite · no netw
 
 Most todo and sticky-note apps require an account, sync to the cloud, or ship an Electron/Qt runtime that idles at hundreds of megabytes. Riji does one thing well: **it sits quietly on your Windows desktop, keeps today's tasks in front of you, and lets you look back at what you actually did.**
 
-- **Tiny footprint**: one ~700 KB exe; ~40 MB working set with the main window open, **~3 MB** when closed to the tray while the desktop widget stays visible.
+- **Tiny footprint**: one ~700 KB exe; ~40 MB working set with the main window open, **~2–3 MB** when closed to the tray while the desktop widget stays visible.
 - **Local-first**: data lives in `数据\riji.db` next to the exe (or any folder you choose). The code makes no network requests.
 - **Zero runtime dependencies**: uses the built-in `winsqlite3.dll`; no .NET, Python, WebView or bundled database.
 - **Lives on your desktop**: the widget can float above all windows or sit *on the desktop layer* like a wallpaper, and cooperates with Wallpaper Engine.
@@ -42,11 +42,18 @@ Plain multi-line text, pin to top, edit and delete. Memos are marked on the cale
 
 ### Desktop widget — always on top or on the desktop layer
 
-Shows only unfinished todos for today and overdue ones; check them off directly on the widget.
+Shows only unfinished todos for today and overdue ones; check them off directly on the widget. The card stays minimal: no in-card controls or ▲▼ buttons.
 
 - **Always on top**: floats above normal windows.
-- **On desktop**: sits on the wallpaper layer like a desktop gadget; normal windows naturally cover it; does not appear in the taskbar or Alt+Tab; re-attaches after wallpaper changes or restarts.
-- Drag to move, resize from the corner, wheel to scroll, right-click menu; opacity 40%–100%.
+- **On desktop**: sits on the desktop layer (above the wallpaper and desktop icons, below normal windows); normal windows naturally cover it; does not appear in the taskbar or Alt+Tab; check-off, drag, double-click to open the app and right-click menu all work directly; re-attaches after wallpaper changes or restarts.
+- **Complete and undo instantly**: click the circle to complete (0.8 s green check + strikethrough, then a 1.2 s fade). Click the same circle again within about 2 seconds to undo without a popup; a quick double-click on the circle also undoes and does not open the app.
+- **Adjustable row count**: 5 rows by default, adjustable to 3–8 in *Settings → Desktop widget → Widget rows*. Width is fixed and height follows the row count.
+- **Wheel to browse**: when open todos exceed the row count, scroll over the widget; a 2 px scroll indicator appears on the right and the footer switches between “还有 N 项 · 滚轮查看” and “滚轮向上查看 · 双击打开”.
+- **Hold Ctrl to click through**: with the pointer over the widget, hold `Ctrl` (hover first or press `Ctrl` first — either order works) to let clicks pass through to the window underneath; the card shows an orange dashed border and “Ctrl 穿透中 · 松开恢复操作”, and returns to normal when `Ctrl` is released. Works in both layers.
+- **Long-text tooltip**: truncated todos show their full text in a bubble after hovering for about 0.4 s.
+- **Move & lock**: drag an empty area of the card; the right-click menu can “锁定位置” (lock position; checking, double-click, right-click and Ctrl pass-through still work) or “重置到右上角” (reset to top-right).
+- **Right-click menu**: open app / always on top / on desktop / lock position / reset to top-right / pause·play·next wallpaper / hide widget / settings… / quit.
+- Opacity 40%–100%; **lock-screen privacy**: the main window and widget hide automatically when Windows locks or the console disconnects, and restore to their previous visibility after unlock without changing your widget setting.
 
 <img src="docs/screenshots/07-desktop-widget.png" width="380" alt="Desktop widget">
 
@@ -70,7 +77,7 @@ Press `Ctrl + Alt + Space` (default) in any app: a small input box appears at th
 
 Everything works without Wallpaper Engine. When it is installed:
 
-- **Desktop coexistence**: in desktop mode the widget sits above the live wallpaper and below desktop icons.
+- **Desktop coexistence**: when enabled, desktop mode keeps the widget on the desktop layer (above the wallpaper, below normal windows) with direct check-off, dragging and right-click menu; when disabled, desktop mode falls back to always-on-top. The widget card covers desktop icons underneath its position — drag it to an empty area if needed.
 - **Wallpaper control**: pause / play / next wallpaper from the widget's context menu or Settings (uses Wallpaper Engine's own CLI, spawns no background process).
 - **Wallpaper colour pick**: sample the current wallpaper once to generate a matching theme (off by default; no screenshots are taken while off).
 
@@ -87,14 +94,14 @@ Measured on a 2560-class display at 200% Windows scaling, using Task Manager's w
 | State | Working set | Private memory |
 | --- | --- | --- |
 | Main window open (Today / Calendar / Settings) | ~40 MB | ~18 MB |
-| Closed to tray (widget still visible) | **~3 MB** | **~5.5 MB** |
+| Closed to tray (widget still visible) | **~2–3 MB** | **~5.5 MB** |
 | Started with `--autostart` (widget + tray only) | ~22 MB | ~4.5 MB |
 
-Why so small: native Win32 windows and GDI+ drawing on an off-screen bitmap; the canvas is released and the working set trimmed when the main window hides; no polling, no WebView, no extra runtime. **≤ 30 MB resident memory** is a hard project constraint for every new feature.
+Why so small: native Win32 windows and GDI+ drawing on an off-screen bitmap; the canvas is released and the working set trimmed when the main window hides; no resident background polling (only a short 40 ms check while the pointer hovers the widget for Ctrl pass-through), no WebView, no extra runtime. **≤ 30 MB resident memory** is a hard project constraint for every new feature.
 
 ## Download and run
 
-1. Grab the latest `Riji-v1.3.0-win64.zip` from **Releases** (a `.sha256` file is provided).
+1. Grab the latest `Riji-v1.3.1-win64.zip` from **Releases** (a `.sha256` file is provided).
 2. Extract anywhere (e.g. `D:\Apps\Riji`) and run `Riji.exe`.
 3. The binary is not code-signed; if Windows SmartScreen warns, click *More info → Run anyway*.
 4. On first launch Riji creates `数据\riji.db` next to the exe and shows the desktop widget. Clicking × only hides the window to the system tray; use **tray → Quit** to exit.
@@ -108,10 +115,12 @@ Requirements: Windows 10 1809+ / Windows 11, x64.
 | Action | How |
 | --- | --- |
 | Add a todo | Type in the bar at the top of Today, press Enter; click the date chip to schedule it for another day |
-| Complete / undo | Click the circle before a todo; click again to undo |
+| Complete / undo | Click the circle before a todo; click again to undo. On the widget, click the same circle again within ~2 s to undo |
 | Edit / reschedule / delete | Hover a row → `⋯` button on the right |
 | Look back | Sidebar → Calendar → click a date |
-| Widget | Right-click for open / layer / wallpaper controls / hide / settings / quit |
+| Widget wheel | Scroll over the widget when open todos exceed the shown rows (5 by default, 3–8 adjustable) |
+| Widget Ctrl pass-through | Hold `Ctrl` with the pointer over the widget to click through, release to restore |
+| Widget | Right-click for open / layer / lock position / reset to top-right / wallpaper controls / hide / settings / quit |
 | Quick capture | `Ctrl + Alt + Space` → type → Enter (Esc cancels) |
 | Start with Windows | Settings → Startup & tray (off by default; per-user Run entry only) |
 
@@ -143,7 +152,7 @@ pwsh -File .\源码\build.ps1 -Toolchain "C:\msys64\ucrt64\bin" -ExeName Riji.ex
 
 The executable is written to the repository root; intermediate objects go to the system temp folder and are removed after the build.
 
-GitHub Actions ([.github/workflows/build.yml](.github/workflows/build.yml)) installs the toolchain, builds, checks the `VERSIONINFO`, packages `Riji-v1.3.0-win64.zip` + SHA-256 and uploads them as artifacts on every push/PR.
+GitHub Actions ([.github/workflows/build.yml](.github/workflows/build.yml)) installs the toolchain, builds, checks the `VERSIONINFO`, packages `Riji-v1.3.1-win64.zip` + SHA-256 and uploads them as artifacts on every push/PR.
 
 ### Project layout
 
@@ -184,7 +193,7 @@ GitHub Actions ([.github/workflows/build.yml](.github/workflows/build.yml)) inst
 - Roadmap and competitor notes: [docs/ROADMAP.md](docs/ROADMAP.md)
 - Before opening a PR, please read [CONTRIBUTING.md](CONTRIBUTING.md).
 - Bugs and ideas: use the GitHub Issue templates.
-- Maintainers publishing a release: see [docs/PUBLISHING.zh-CN.md](docs/PUBLISHING.zh-CN.md) and [docs/release-notes-v1.3.0.md](docs/release-notes-v1.3.0.md) (Chinese).
+- Maintainers publishing a release: see [docs/PUBLISHING.zh-CN.md](docs/PUBLISHING.zh-CN.md) and [docs/release-notes-v1.3.1.md](docs/release-notes-v1.3.1.md) (Chinese).
 
 ## Disclaimer
 

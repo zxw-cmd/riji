@@ -49,7 +49,7 @@ if ($LASTEXITCODE -ne 0) { throw "windres 编译 app.rc 失败" }
 
 Write-Host "[4/4] 链接 $ExeName ..."
 $objs = @($units | ForEach-Object { "$obj\$_.o" }) + @("$obj\toolchain_compat.o", "$obj\app.res")
-$libs = @("-lgdiplus", "-lole32", "-luuid", "-lshell32", "-luser32", "-lgdi32", "-ladvapi32", "-ldwmapi", "-lcomdlg32")
+$libs = @("-lgdiplus", "-lole32", "-luuid", "-lshell32", "-luser32", "-lgdi32", "-ladvapi32", "-ldwmapi", "-lcomdlg32", "-lwtsapi32")
 & g++ -municode -mwindows -static -static-libgcc -static-libstdc++ -s @objs -o "$obj\Riji.exe" @libs
 if ($LASTEXITCODE -ne 0) { throw "链接失败" }
 

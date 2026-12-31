@@ -31,7 +31,7 @@ body:
     attributes:
       label: 日迹版本
       description: 设置 → 关于 里的版本号，或 Release 压缩包名
-      placeholder: v1.3.0
+      placeholder: v1.3.1
     validations:
       required: true
   - type: input

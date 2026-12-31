@@ -152,10 +152,10 @@ void db_load_settings() {
     g_set.showWidget = geti(L"show_widget", 1) != 0;
     int lvl = geti(L"widget_level", 0); g_set.widgetLevel = (lvl == 1) ? 1 : 0;
     int op = geti(L"widget_opacity", 90); if (op < 40) op = 40; if (op > 100) op = 100; g_set.widgetOpacity = op;
+    g_set.widgetRows = clamp_widget_rows(geti(L"widget_rows", WIDGET_ROWS_DEFAULT));
+    g_set.widgetLocked = geti(L"widget_locked", 0) != 0;
     g_set.widgetX = geti(L"widget_x", -1);
     g_set.widgetY = geti(L"widget_y", -1);
-    int ww = geti(L"widget_w", 288); if (ww < 236) ww = 236; if (ww > 560) ww = 560; g_set.widgetW = ww;
-    int wh = geti(L"widget_h", 196); if (wh < 140) wh = 140; if (wh > 460) wh = 460; g_set.widgetH = wh;
     g_set.wpCoexist = geti(L"wp_coexist", 1) != 0;
     g_set.wpControl = geti(L"wp_control", 1) != 0;
     g_set.wpPick = geti(L"wp_pick", 0) != 0;

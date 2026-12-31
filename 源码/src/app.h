@@ -17,6 +17,7 @@
 #include <shlobj.h>
 #include <shobjidl.h>
 #include <dwmapi.h>
+#include <wtsapi32.h>
 #include <gdiplus.h>
 #include <string>
 #include <vector>
@@ -70,6 +71,14 @@ struct Memo {
     wstring updated;
 };
 
+// 桌面挂件最多显示的待办条数（设置页可调，超出部分在挂件上用滚轮查看）
+constexpr int WIDGET_ROWS_MIN = 3;
+constexpr int WIDGET_ROWS_MAX = 8;
+constexpr int WIDGET_ROWS_DEFAULT = 5;
+inline int clamp_widget_rows(int n) {
+    return n < WIDGET_ROWS_MIN ? WIDGET_ROWS_MIN : (n > WIDGET_ROWS_MAX ? WIDGET_ROWS_MAX : n);
+}
+
 struct Settings {
     wstring theme = L"warm";   // warm / sea / matcha / sakura / ink
     wstring accent;            // "" = 用预设色；否则 "#RRGGBB" 自定义主色
@@ -77,8 +86,9 @@ struct Settings {
     bool showWidget = true;
     int widgetLevel = 0;       // 0 始终置顶；1 贴到桌面
     int widgetOpacity = 90;    // 40..100
-    int widgetX = -1, widgetY = -1; // 逻辑像素（DIP），-1 表示默认右下角
-    int widgetW = 288, widgetH = 196;
+    int widgetRows = WIDGET_ROWS_DEFAULT; // 挂件最多显示的待办条数：3..8
+    bool widgetLocked = false; // 锁定挂件位置（禁用空白处拖动，勾选/双击/右键仍可用）
+    int widgetX = -1, widgetY = -1; // 屏幕物理像素，-1 表示默认右上角
     bool wpCoexist = true;
     bool wpControl = true;
     bool wpPick = false;
@@ -130,7 +140,7 @@ enum HotKind {
     HK_CAL_PREV, HK_CAL_NEXT, HK_CAL_TODAY, HK_CAL_DAY, HK_DETAIL_CHECK,
     HK_MEMO_ADD, HK_MEMO_CANCEL, HK_MEMO_SAVE, HK_MEMO_CARD, HK_MEMO_PIN, HK_MEMO_EDIT, HK_MEMO_DEL,
     HK_SET_PRESET, HK_SET_COLOR, HK_SET_COLOR_RESET, HK_SET_MODE, HK_SET_TOGGLE, HK_SET_LEVEL,
-    HK_SET_OPACITY, HK_SET_WE_TEST, HK_SET_BTN
+    HK_SET_OPACITY, HK_SET_ROWS, HK_SET_WE_TEST, HK_SET_BTN
 };
 enum { BTN_WP_PICK = 1, BTN_OPEN_DATA = 2, BTN_CHANGE_DATA = 3, BTN_RESET_DATA = 4, BTN_EDIT_HOTKEY = 5 };
 enum { TG_WIDGET = 1, TG_AUTOSTART = 2, TG_WP_COEXIST = 3, TG_WP_CONTROL = 4, TG_WP_PICK = 5 };
@@ -258,11 +268,15 @@ void widget_apply_level();
 void widget_relayer_tick();
 void widget_set_visible(bool vis);
 void widget_opacity_changed();
+void widget_rows_changed();
 void widget_hide_for_pick();
 void widget_restore_after_pick();
+void widget_hide_for_lock();
+void widget_restore_after_lock();
 void invalidate_we_running_cache();
 bool we_running_fresh();
 LRESULT CALLBACK WidgetWndProc(HWND h, UINT m, WPARAM wp, LPARAM lp);
+LRESULT CALLBACK WidgetTipProc(HWND h, UINT m, WPARAM wp, LPARAM lp);
 
 /* ---------- 壁纸联动（wallpaper.cpp） ---------- */
 wstring we_detect_path(bool* running = nullptr);

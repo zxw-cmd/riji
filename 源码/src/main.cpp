@@ -217,6 +217,11 @@ static bool register_classes() {
     if (!RegisterClassExW(&wc)) return false;
 
     wc.style = 0;
+    wc.lpfnWndProc = WidgetTipProc;
+    wc.lpszClassName = L"RijiWidgetTipClass";
+    if (!RegisterClassExW(&wc)) return false;
+
+    wc.style = 0;
     wc.lpfnWndProc = DialogProc;
     wc.lpszClassName = L"RijiDialogClass";
     if (!RegisterClassExW(&wc)) return false;
